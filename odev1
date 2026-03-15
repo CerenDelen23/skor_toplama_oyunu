@@ -1,0 +1,113 @@
+using System;
+using System.Threading;
+using System.IO;
+
+class Program
+{
+    static void Main()
+    {
+        Console.CursorVisible = false;
+
+        string logFile = "game_log.txt";
+
+        int playerX = Console.WindowWidth / 2;
+        int playerY = Console.WindowHeight - 2;
+
+        int pointX;
+        int pointY = 0;
+
+        int score = 0;
+        int sayac = 0;
+
+        Random rnd = new Random();
+        pointX = rnd.Next(0, Console.WindowWidth);
+
+        File.AppendAllText(logFile, "GAME START\n");
+
+        DateTime start = DateTime.Now;
+
+        while (true)
+        {
+            if ((DateTime.Now - start).TotalSeconds > 60)
+            {
+                Console.SetCursorPosition(0, Console.WindowHeight / 2);
+                Console.WriteLine("Oyun Bitti!");
+                Console.WriteLine("Skor: " + score);
+
+                File.AppendAllText(logFile,
+                $"GAMEOVER → score={score}\n");
+
+                break;
+            }
+
+            Console.SetCursorPosition(playerX, playerY);
+            Console.Write(" ");
+
+            while (Console.KeyAvailable)
+            {
+                ConsoleKey key = Console.ReadKey(true).Key;
+
+                if (key == ConsoleKey.LeftArrow && playerX > 0)
+                    playerX--;
+
+                if (key == ConsoleKey.RightArrow && playerX < Console.WindowWidth - 1)
+                    playerX++;
+
+                File.AppendAllText(logFile,
+                $"INPUT → key={key} playerX={playerX} playerY={playerY}\n");
+
+                File.AppendAllText(logFile,
+                $"PLAYERMOVE → playerX={playerX} playerY={playerY}\n");
+            }
+
+            Console.SetCursorPosition(playerX, playerY);
+            Console.Write("@");
+
+            Console.SetCursorPosition(pointX, pointY);
+            Console.Write(" ");
+
+            sayac++;
+
+            if (sayac % 3 == 0)
+            {
+                pointY++;
+
+                File.AppendAllText(logFile,
+                $"OBJECTMOVE → x={pointX} y={pointY}\n");
+            }
+
+            File.AppendAllText(logFile,
+            $"CHECK → playerX={playerX} playerY={playerY} pointX={pointX} pointY={pointY}\n");
+
+            if (playerX == pointX && playerY == pointY)
+            {
+                score += 10;
+
+                File.AppendAllText(logFile,
+                $"COLLISION → score={score}\n");
+
+                File.AppendAllText(logFile,
+                $"SCORE → score={score}\n");
+
+                pointY = 0;
+                pointX = rnd.Next(0, Console.WindowWidth);
+            }
+
+            if (pointY > Console.WindowHeight - 3)
+            {
+                pointY = 0;
+                pointX = rnd.Next(0, Console.WindowWidth);
+            }
+
+            Console.SetCursorPosition(pointX, pointY);
+            Console.Write("*");
+
+            Console.SetCursorPosition(0, 0);
+            Console.Write("Skor: " + score);
+
+            Thread.Sleep(50);
+        }
+
+        Console.ReadKey();
+    }
+}
